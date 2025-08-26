@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moumen ZwD - صائد الكنوز</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f9c74f;
+            --danger: #f94144;
+            --grass: #2a9d8f;
+            --dirt: #8d5c2c;
+            --sky: #87ceeb;
+            --body-bg: #1a1a2e;
+            --text-color: #e6e6e6;
+            --border-radius: 16px;
+            --box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s ease;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, system-ui, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-family);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--body-bg), #0f3460);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: "Moumen ZwD";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 8rem;
+            font-weight: 900;
+            opacity: 0.03;
+            z-index: -1;
+            color: var(--primary);
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--success);
+            margin-bottom: 30px;
+        }
+
+        .level-selection {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+        }
+
+        @media (max-width: 768px) {
+            .level-selection {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .level-btn {
+            padding: 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--box-shadow);
+        }
+
+        .level-btn.easy {
+            background: linear-gradient(135deg, #4cc9f0, #4895ef);
+        }
+
+        .level-btn.medium {
+            background: linear-gradient(135deg, #f9c74f, #f9844a);
+        }
+
+        .level-btn.hard {
+            background: linear-gradient(135deg, #f94144, #f72585);
+        }
+
+        .level-btn.extreme {
+            background: linear-gradient(135deg, #7209b7, #3a0ca3);
+        }
+
+        .level-btn.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .level-icon {
+            font-size: 1.5rem;
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .main-game {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-game::after {
+            content: "Moumen ZwD";
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            font-size: 0.8rem;
+            opacity: 0.2;
+            color: var(--primary);
+        }
+
+        .game-canvas-container {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background: linear-gradient(180deg, var(--sky) 40%, var(--grass) 40%);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0 auto;
+            border: 4px solid #3a0ca3;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .difficulty-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .difficulty-badge.easy {
+            background: var(--success);
+        }
+
+        .difficulty-badge.medium {
+            background: var(--warning);
+        }
+
+        .difficulty-badge.hard {
+            background: var(--danger);
+        }
+
+        .difficulty-badge.extreme {
+            background: var(--secondary);
+        }
+
+        .sidebar {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .score-board {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .score-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+
+        .stats-container {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--warning);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-color);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, var(--accent), #b5179e);
+        }
+
+        .btn-theme {
+            background: linear-gradient(135deg, var(--warning), #f9844a);
+        }
+
+        .mobile-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+        }
+
+        .mobile-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        .mobile-btn:active {
+            transform: scale(0.95);
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+        }
+
+        .instructions {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 30px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .instructions h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+         .instructions h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .instructions-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .instructions-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .instructions-list li:last-child {
+            border-bottom: none;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .footer-text {
+            color: var(--success);
+            font-size: 0.9rem;
+        }
+
+        /* تأثيرات */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .bounce {
+            animation: bounce 0.3s ease;
+        }
+
+        .shake {
+            animation: shake 0.3s ease;
+        }
+
+        /* الإشعارات */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .notification.success {
+            border-right: 4px solid var(--success);
+        }
+
+        .notification.error {
+            border-right: 4px solid var(--danger);
+        }
+
+        .moumen-signature {
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .signature {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .sound-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+
+        .sound-label {
+            font-size: 0.8rem;
+            color: var(--text-color);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 45px;
+            height: 22px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 22px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(23px);
+        }
+
+        .level-indicator {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1.1rem;
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .mobile-warning {
+            text-align: center;
+            color: var(--warning);
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-warning {
+                display: block;
+            }
+            .game-canvas-container {
+                height: 380px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 2.2rem;
+            }
+            .subtitle {
+                font-size: 1rem;
+            }
+            .game-canvas-container {
+                height: 350px;
+            }
+            .mobile-btn {
+                padding: 12px;
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">Moumen ZwD</h1>
+            <p class="subtitle">صائد الكنوز - اختر مستوى التحدي!</p>
+        </header>
+
+        <!-- قسم اختيار المستوى -->
+        <div class="level-selection">
+            <button class="level-btn easy selected" data-level="easy">
+                <span class="level-icon">😊</span>
+                <span>سهل</span>
+                <small>للمبتدئين</small>
+            </button>
+            <button class="level-btn medium" data-level="medium">
+                <span class="level-icon">😐</span>
+                <span>متوسط</span>
+                <small>تحدي لطيف</small>
+            </button>
+            <button class="level-btn hard" data-level="hard">
+                <span class="level-icon">😰</span>
+                <span>صعب</span>
+                <small>للمحترفين</small>
+            </button>
+            <button class="level-btn extreme" data-level="extreme">
+                <span class="level-icon">🔥</span>
+                <span>صعب جداً</span>
+                <small>تحدي حقيقي!</small>
+            </button>
+        </div>
+
+        <div class="game-container">
+            <div class="main-game">
+                <h2> Moumen ZwD ميدان المغامرة</h2>
+                
+                <div class="level-indicator" id="levelIndicator">المستوى: 1 - سهل</div>
+                <div class="mobile-warning">⚠️ تحكم سهل بالأزرار للهاتف</div>
+                
+                <div class="game-canvas-container">
+                    <div class="difficulty-badge easy" id="difficultyBadge">سهل</div>
+                    <canvas id="gameCanvas"></canvas>
+                </div>
+                
+                <div class="mobile-controls">
+                    <button class="mobile-btn" id="rightBtn">→</button>
+                    <button class="mobile-btn" id="jumpBtn">↑</button>
+                    <button class="mobile-btn" id="leftBtn">←</button>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="score-board">
+                    <h3 class="score-title">النقاط</h3>
+                    <div class="score-value" id="score">0</div>
+                </div>
+                
+                <div class="stats-container">
+                    <h3>الإحصائيات</h3>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value" id="coins">0</div>
+                            <div class="stat-label">💰 العملات</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="lives">3</div>
+                            <div class="stat-label">❤️ الأرواح</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="time">60</div>
+                            <div class="stat-label">⏱️ الوقت</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="level">1</div>
+                            <div class="stat-label">⭐ المستوى</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn" id="startBtn">
+                        <span>▶</span> بدء اللعبة
+                    </button>
+                    <button class="btn btn-reset" id="resetBtn">
+                        <span>↻</span> إعادة المحاولة
+                    </button>
+                    <button class="btn btn-theme" id="themeBtn">
+                        <span>🌙</span> تغيير المظهر
+                    </button>
+                    
+                    <div class="sound-toggle">
+                        <span class="sound-label">🔊 الصوت</span>
+                        <label class="switch">
+                            <input type="checkbox" id="soundToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="moumen-signature">
+                    <p>تم إنشاء هذه اللعبة بواسطة <span class="signature">Moumen ZwD</span></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>كيفية اللعب</h2>
+            <ul class="instructions-list">
+                <li><span>🎯</span> اختر مستوى الصعوبة المناسب لك</li>
+                <li><span>💰</span> اجمع العملات الذهبية (10 نقاط)</li>
+                <li><span>💎</span> احصل على الجواهر (50 نقطة)</li>
+                <li><span>⚠️</span> تجنب الأعداء الحمراء المتحركة</li>
+                <li><span>🔥</span> احذر من النار المتحركة والرؤوس السهمية</li>
+                <li><span>⏰</span> الوقت محدود! أسرع في الجمع</li>
+                <li><span>📱</span> تحكم سهل بالأزرار للهاتف</li>
+                <li><span>🎮</span> تحدى أصدقائك في المستويات الصعبة!</li>
+            </ul>
+        </div>
+        
+        <footer class="footer">
+            <div class="footer-logo">Moumen ZwD</div>
+            <p class="footer-text">© 2025 جميع الحقوق محفوظة. تم تطوير اللعبة بـ HTML, CSS, JavaScript</p>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification">
+        <span id="notificationIcon">✅</span>
+        <span id="notificationText"></span>
+    </div>
+
+    <script>
+        // إعدادات المستويات
+        const difficultyLevels = {
+            easy: {
+                playerSpeed: 5,
+                playerJump: 12,
+                gravity: 0.5,
+                enemySpeed: 2,
+                enemyCount: 2,
+                fireCount: 0,
+                arrowCount: 0,
+                time: 90,
+                lives: 5,
+                coins: 10,
+                gems: 3
+            },
+            medium: {
+                playerSpeed: 6,
+                playerJump: 13,
+                gravity: 0.6,
+                enemySpeed: 3,
+                enemyCount: 3,
+                fireCount: 1,
+                arrowCount: 1,
+                time: 75,
+                lives: 4,
+                coins: 15,
+                gems: 4
+            },
+            hard: {
+                playerSpeed: 7,
+                playerJump: 14,
+                gravity: 0.7,
+                enemySpeed: 4,
+                enemyCount: 4,
+                fireCount: 2,
+                arrowCount: 2,
+                time: 60,
+                lives: 3,
+                coins: 20,
+                gems: 5
+            },
+            extreme: {
+                playerSpeed: 8,
+                playerJump: 15,
+                gravity: 0.8,
+                enemySpeed: 5,
+                enemyCount: 6,
+                fireCount: 3,
+                arrowCount: 3,
+                time: 45,
+                lives: 2,
+                coins: 25,
+                gems: 6
+            }
+        };
+
+        // حالة اللعبة
+        const gameState = {
+            score: 0,
+            coinsCollected: 0,
+            lives: 5,
+            timeLeft: 90,
+            level: 1,
+            isPlaying: false,
+            soundEnabled: true,
+            currentDifficulty: 'easy',
+            player: {
+                x: 50,
+                y: 300,
+                width: 35,
+                height: 35,
+                velocityX: 0,
+                velocityY: 0,
+                isJumping: false,
+                speed: 5,
+                jumpForce: 12,
+                gravity: 0.5
+            },
+            platforms: [],
+            coins: [],
+            gems: [],
+            enemies: [],
+            fires: [],
+            arrows: [],
+            timerInterval: null,
+            currentTheme: 'dark',
+            isMobile: /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+        };
+
+        // العناصر DOM
+        const elements = {
+            gameCanvas: document.getElementById('gameCanvas'),
+            score: document.getElementById('score'),
+            coins: document.getElementById('coins'),
+            lives: document.getElementById('lives'),
+            time: document.getElementById('time'),
+            level: document.getElementById('level'),
+            levelIndicator: document.getElementById('levelIndicator'),
+            difficultyBadge: document.getElementById('difficultyBadge'),
+            startBtn: document.getElementById('startBtn'),
+            resetBtn: document.getElementById('resetBtn'),
+            themeBtn: document.getElementById('themeBtn'),
+            leftBtn: document.getElementById('leftBtn'),
+            rightBtn: document.getElementById('rightBtn'),
+            jumpBtn: document.getElementById('jumpBtn'),
+            notification: document.getElementById('notification'),
+            notificationIcon: document.getElementById('notificationIcon'),
+            notificationText: document.getElementById('notificationText'),
+            soundToggle: document.getElementById('soundToggle'),
+            levelButtons: document.querySelectorAll('.level-btn')
+        };
+
+        // إعداد Canvas
+        const canvas = elements.gameCanvas;
+        const ctx = canvas.getContext('2d');
+
+        function setupCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            createGameElements();
+        }
+
+        // إنشاء الأصوات
+        function createSound(frequency, duration, type = 'sine') {
+            if (!gameState.soundEnabled) return;
+            
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.type = type;
+                oscillator.frequency.value = frequency;
+                gainNode.gain.value = 0.2;
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.start();
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+                oscillator.stop(audioContext.currentTime + duration);
+            } catch (error) {
+                console.log('Web Audio API غير مدعوم');
+            }
+        }
+
+        // أصوات اللعبة
+        const gameSounds = {
+            jump: () => createSound(523.25, 0.2),
+            coin: () => createSound(659.25, 0.1),
+            gem: () => {
+                createSound(783.99, 0.1);
+                setTimeout(() => createSound(1046.50, 0.2), 100);
+            },
+            hurt: () => {
+                createSound(392, 0.3);
+                setTimeout(() => createSound(349.23, 0.3), 100);
+            },
+            levelUp: () => {
+                createSound(523.25, 0.1);
+                setTimeout(() => createSound(659.25, 0.1), 100);
+                setTimeout(() => createSound(783.99, 0.1), 200);
+                setTimeout(() => createSound(1046.50, 0.3), 300);
+            },
+            gameOver: () => {
+                createSound(392, 0.4);
+                setTimeout(() => createSound(349.23, 0.4), 200);
+                setTimeout(() => createSound(293.66, 0.5), 400);
+            },
+            button: () => createSound(330, 0.1),
+            select: () => createSound(440, 0.1)
+        };
+
+        // تغيير مستوى الصعوبة
+        function changeDifficulty(level) {
+            gameState.currentDifficulty = level;
+            const difficulty = difficultyLevels[level];
+            
+            // تحديث واجهة المستخدم
+            elements.levelButtons.forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.dataset.level === level) {
+                    btn.classList.add('selected');
+                }
+            });
+            
+            elements.difficultyBadge.className = 'difficulty-badge ' + level;
+            elements.difficultyBadge.textContent = 
+                level === 'easy' ? 'سهل' :
+                level === 'medium' ? 'متوسط' :
+                level === 'hard' ? 'صعب' : 'صعب جداً';
+            
+            elements.levelIndicator.textContent = `المستوى: 1 - ${elements.difficultyBadge.textContent}`;
+            
+            gameSounds.select();
+            showNotification(`تم اختيار مستوى: ${elements.difficultyBadge.textContent}`, 'success');
+        }
+
+        // إنشاء عناصر اللعبة بناءً على الصعوبة
+        function createGameElements() {
+            const difficulty = difficultyLevels[gameState.currentDifficulty];
+            
+            // المنصات
+            gameState.platforms = [
+                { x: 0, y: canvas.height - 60, width: canvas.width, height: 60 }
+            ];
+            
+            // إضافة منصات إضافية بناءً على الصعوبة
+            const platformPositions = [
+                { x: 80, y: 280, width: 80 }, { x: 250, y: 220, width: 70 },
+                { x: 400, y: 250, width: 60 }, { x: 550, y: 200, width: 90 },
+                { x: 150, y: 150, width: 50 }, { x: 300, y: 120, width: 60 }
+            ];
+            
+            for (let i = 0; i < Math.min(platformPositions.length, difficulty.enemyCount + 2); i++) {
+                gameState.platforms.push({
+                    ...platformPositions[i],
+                    height: 15
+                });
+            }
+
+            // العملات
+            gameState.coins = [];
+            for (let i = 0; i < difficulty.coins; i++) {
+                gameState.coins.push({
+                    x: Math.random() * (canvas.width - 30),
+                    y: Math.random() * 200 + 80,
+                    width: 18,
+                    height: 18,
+                    collected: false
+                });
+            }
+
+            // الجواهر
+            gameState.gems = [];
+            const gemPositions = [
+                { x: 180, y: 230 }, { x: 350, y: 180 }, { x: 520, y: 150 },
+                { x: 280, y: 80 }, { x: 100, y: 100 }, { x: 450, y: 120 }
+            ];
+            
+            for (let i = 0; i < difficulty.gems; i++) {
+                if (i < gemPositions.length) {
+                    gameState.gems.push({
+                        ...gemPositions[i],
+                        width: 22,
+                        height: 22,
+                        collected: false
+                    });
+                }
+            }
+
+            // الأعداء
+            gameState.enemies = [];
+            const enemyPositions = [
+                { x: 150, y: canvas.height - 65 }, { x: 350, y: canvas.height - 65 },
+                { x: 500, y: 180 }, { x: 200, y: 110 }, { x: 400, y: 300 }, { x: 600, y: 250 }
+            ];
+            
+            for (let i = 0; i < difficulty.enemyCount; i++) {
+                if (i < enemyPositions.length) {
+                    gameState.enemies.push({
+                        ...enemyPositions[i],
+                        width: 28,
+                        height: 28,
+                        speed: difficulty.enemySpeed,
+                        direction: Math.random() > 0.5 ? 1 : -1
+                    });
+                }
+            }
+
+            // النار المتحركة
+            gameState.fires = [];
+            const firePositions = [
+                { x: 100, y: canvas.height - 70 }, { x: 450, y: 170 },
+                { x: 300, y: 90 }, { x: 600, y: 200 }
+            ];
+            
+            for (let i = 0; i < difficulty.fireCount; i++) {
+                if (i < firePositions.length) {
+                    gameState.fires.push({
+                        ...firePositions[i],
+                        width: 25,
+                        height: 25,
+                        speed: difficulty.enemySpeed + 1,
+                        direction: Math.random() > 0.5 ? 1 : -1
+                    });
+                }
+            }
+
+            // الرؤوس السهمية
+            gameState.arrows = [];
+            const arrowPositions = [
+                { x: 300, y: 50 }, { x: 600, y: 100 },
+                { x: 100, y: 70 }, { x: 500, y: 30 }
+            ];
+            
+            for (let i = 0; i < difficulty.arrowCount; i++) {
+                if (i < arrowPositions.length) {
+                    gameState.arrows.push({
+                        ...arrowPositions[i],
+                        width: 30,
+                        height: 15,
+                        speed: difficulty.enemySpeed + 2,
+                        direction: Math.random() > 0.5 ? 1 : -1,
+                        active: true
+                    });
+                }
+            }
+        }
+
+        // الرسم
+        function draw() {
+            // الخلفية
+            ctx.fillStyle = '#87ceeb';
+            ctx.fillRect(0, 0, canvas.width, canvas.height * 0.4);
+            
+            ctx.fillStyle = '#2a9d8f';
+            ctx.fillRect(0, canvas.height * 0.4, canvas.width, canvas.height * 0.6);
+
+            // المنصات
+            ctx.fillStyle = '#8d5c2c';
+            gameState.platforms.forEach(platform => {
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                
+                // العشب على المنصات
+                ctx.fillStyle = '#2a9d8f';
+                ctx.fillRect(platform.x, platform.y, platform.width, 8);
+                ctx.fillStyle = '#8d5c2c';
+            });
+
+            // العملات
+            gameState.coins.forEach(coin => {
+                if (!coin.collected) {
+                    ctx.fillStyle = '#ffd700';
+                    ctx.beginPath();
+                    ctx.arc(coin.x + coin.width/2, coin.y + coin.height/2, coin.width/2, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#ff6b00';
+                    ctx.beginPath();
+                    ctx.arc(coin.x + coin.width/2, coin.y + coin.height/2, coin.width/4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            // الجواهر
+            gameState.gems.forEach(gem => {
+                if (!gem.collected) {
+                    ctx.fillStyle = '#00ff88';
+                    ctx.beginPath();
+                    ctx.moveTo(gem.x + gem.width/2, gem.y);
+                    ctx.lineTo(gem.x + gem.width, gem.y + gem.height/2);
+                    ctx.lineTo(gem.x + gem.width/2, gem.y + gem.height);
+                    ctx.lineTo(gem.x, gem.y + gem.height/2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            });
+
+            // الأعداء
+            gameState.enemies.forEach(enemy => {
+                ctx.fillStyle = '#ff0000';
+                ctx.beginPath();
+                ctx.arc(enemy.x + enemy.width/2, enemy.y + enemy.height/2, enemy.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(enemy.x + enemy.width/3, enemy.y + enemy.height/3, 3, 0, Math.PI * 2);
+                ctx.arc(enemy.x + enemy.width*2/3, enemy.y + enemy.height/3, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // النار المتحركة
+            gameState.fires.forEach(fire => {
+                ctx.fillStyle = '#ff7700';
+                ctx.beginPath();
+                ctx.arc(fire.x + fire.width/2, fire.y + fire.height/2, fire.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#ff0000';
+                ctx.beginPath();
+                ctx.arc(fire.x + fire.width/2, fire.y + fire.height/2, fire.width/3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // الرؤوس السهمية
+            gameState.arrows.forEach(arrow => {
+                if (arrow.active) {
+                    ctx.fillStyle = '#888';
+                    ctx.beginPath();
+                    ctx.moveTo(arrow.x, arrow.y + arrow.height/2);
+                    ctx.lineTo(arrow.x + arrow.width, arrow.y);
+                    ctx.lineTo(arrow.x + arrow.width, arrow.y + arrow.height);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            });
+
+            // اللاعب
+            ctx.fillStyle = '#4361ee';
+            ctx.fillRect(gameState.player.x, gameState.player.y, gameState.player.width, gameState.player.height);
+            
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(gameState.player.x + 7, gameState.player.y + 8, 6, 6);
+            ctx.fillRect(gameState.player.x + 22, gameState.player.y + 8, 6, 6);
+            
+            ctx.fillStyle = '#ff6b6b';
+            ctx.beginPath();
+            ctx.arc(gameState.player.x + 17, gameState.player.y + 22, 4, 0, Math.PI);
+            ctx.fill();
+        }
+
+        // التحديث
+        function update() {
+            if (!gameState.isPlaying) return;
+
+            // حركة اللاعب
+            gameState.player.x += gameState.player.velocityX;
+            gameState.player.y += gameState.player.velocityY;
+            gameState.player.velocityY += gameState.player.gravity;
+
+            // حدود الشاشة
+            if (gameState.player.x < 0) gameState.player.x = 0;
+            if (gameState.player.x > canvas.width - gameState.player.width) {
+                gameState.player.x = canvas.width - gameState.player.width;
+            }
+
+            // الاصطدام بالأرض
+            if (gameState.player.y > canvas.height - gameState.player.height) {
+                gameState.player.y = canvas.height - gameState.player.height;
+                gameState.player.velocityY = 0;
+                gameState.player.isJumping = false;
+            }
+
+            // الاصطدام بالمنصات
+            let onPlatform = false;
+            gameState.platforms.forEach(platform => {
+                if (gameState.player.x < platform.x + platform.width &&
+                    gameState.player.x + gameState.player.width > platform.x &&
+                    gameState.player.y + gameState.player.height > platform.y &&
+                    gameState.player.y + gameState.player.height < platform.y + platform.height / 2 &&
+                    gameState.player.velocityY > 0) {
+                    gameState.player.y = platform.y - gameState.player.height;
+                    gameState.player.velocityY = 0;
+                    gameState.player.isJumping = false;
+                    onPlatform = true;
+                }
+            });
+
+            // جمع العملات
+            gameState.coins.forEach(coin => {
+                if (!coin.collected &&
+                    gameState.player.x < coin.x + coin.width &&
+                    gameState.player.x + gameState.player.width > coin.x &&
+                    gameState.player.y < coin.y + coin.height &&
+                    gameState.player.y + gameState.player.height > coin.y) {
+                    coin.collected = true;
+                    gameState.score += 10;
+                    gameState.coinsCollected++;
+                    gameSounds.coin();
+                    updateStats();
+                }
+            });
+
+            // جمع الجواهر
+            gameState.gems.forEach(gem => {
+                if (!gem.collected &&
+                    gameState.player.x < gem.x + gem.width &&
+                    gameState.player.x + gameState.player.width > gem.x &&
+                    gameState.player.y < gem.y + gem.height &&
+                    gameState.player.y + gameState.player.height > gem.y) {
+                    gem.collected = true;
+                    gameState.score += 50;
+                    gameSounds.gem();
+                    updateStats();
+                }
+            });
+
+            // الاصطدام بالأعداء
+            gameState.enemies.forEach(enemy => {
+                if (gameState.player.x < enemy.x + enemy.width &&
+                    gameState.player.x + gameState.player.width > enemy.x &&
+                    gameState.player.y < enemy.y + enemy.height &&
+                    gameState.player.y + gameState.player.height > enemy.y) {
+                    takeDamage();
+                }
+            });
+
+            // الاصطدام بالنار
+            gameState.fires.forEach(fire => {
+                if (gameState.player.x < fire.x + fire.width &&
+                    gameState.player.x + gameState.player.width > fire.x &&
+                    gameState.player.y < fire.y + fire.height &&
+                    gameState.player.y + gameState.player.height > fire.y) {
+                    takeDamage();
+                }
+            });
+
+            // الاصطدام بالرؤوس السهمية
+            gameState.arrows.forEach(arrow => {
+                if (arrow.active &&
+                    gameState.player.x < arrow.x + arrow.width &&
+                    gameState.player.x + gameState.player.width > arrow.x &&
+                    gameState.player.y < arrow.y + arrow.height &&
+                    gameState.player.y + gameState.player.height > arrow.y) {
+                    takeDamage();
+                }
+            });
+
+            // حركة الأعداء
+            gameState.enemies.forEach(enemy => {
+                enemy.x += enemy.speed * enemy.direction;
+                if (enemy.x <= 0 || enemy.x >= canvas.width - enemy.width) {
+                    enemy.direction *= -1;
+                }
+            });
+
+            // حركة النار
+            gameState.fires.forEach(fire => {
+                fire.x += fire.speed * fire.direction;
+                if (fire.x <= 0 || fire.x >= canvas.width - fire.width) {
+                    fire.direction *= -1;
+                }
+            });
+
+            // حركة الرؤوس السهمية
+            gameState.arrows.forEach(arrow => {
+                if (arrow.active) {
+                    arrow.x += arrow.speed * arrow.direction;
+                    if (arrow.x <= -50 || arrow.x >= canvas.width + 50) {
+                        arrow.x = arrow.direction > 0 ? -50 : canvas.width + 50;
+                    }
+                }
+            });
+
+            // الفحص إذا جمع كل العملات والجواهر
+            const allCoinsCollected = gameState.coins.every(coin => coin.collected);
+            const allGemsCollected = gameState.gems.every(gem => gem.collected);
+            
+            if (allCoinsCollected && allGemsCollected) {
+                levelUp();
+            }
+        }
+
+        // تلقي الضرر
+        function takeDamage() {
+            gameState.lives--;
+            gameSounds.hurt();
+            updateStats();
+            
+            // تأثير اهتزاز
+            document.querySelector('.main-game').classList.add('shake');
+            setTimeout(() => {
+                document.querySelector('.main-game').classList.remove('shake');
+            }, 300);
+            
+            // إعادة تعيين اللاعب
+            gameState.player.x = 50;
+            gameState.player.y = 300;
+            gameState.player.velocityX = 0;
+            gameState.player.velocityY = 0;
+            
+            if (gameState.lives <= 0) {
+                endGame(false);
+            }
+        }
+
+        // الحلقة الرئيسية
+        function gameLoop() {
+            if (!gameState.isPlaying) {
+                draw();
+                requestAnimationFrame(gameLoop);
+                return;
+            }
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // اختيار المستوى
+            elements.levelButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    changeDifficulty(btn.dataset.level);
+                });
+            });
+
+            // لوحة المفاتيح
+            window.addEventListener('keydown', (e) => {
+                if (!gameState.isPlaying) return;
+                
+                switch(e.key) {
+                    case 'ArrowLeft':
+                        gameState.player.velocityX = -gameState.player.speed;
+                        break;
+                    case 'ArrowRight':
+                        gameState.player.velocityX = gameState.player.speed;
+                        break;
+                    case 'ArrowUp':
+                    case ' ':
+                        if (!gameState.player.isJumping) {
+                            gameState.player.velocityY = -gameState.player.jumpForce;
+                            gameState.player.isJumping = true;
+                            gameSounds.jump();
+                        }
+                        break;
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    gameState.player.velocityX = 0;
+                }
+            });
+
+            // الأزرار المحمولة
+            const handleMobileButton = (direction) => {
+                if (!gameState.isPlaying) return;
+                gameState.player.velocityX = direction * gameState.player.speed;
+            };
+
+            elements.leftBtn.addEventListener('mousedown', () => handleMobileButton(-1));
+            elements.leftBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                handleMobileButton(-1);
+            });
+            
+            elements.rightBtn.addEventListener('mousedown', () => handleMobileButton(1));
+            elements.rightBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                handleMobileButton(1);
+            });
+            
+            const stopMovement = () => {
+                gameState.player.velocityX = 0;
+            };
+            
+            elements.leftBtn.addEventListener('mouseup', stopMovement);
+            elements.leftBtn.addEventListener('touchend', stopMovement);
+            elements.rightBtn.addEventListener('mouseup', stopMovement);
+            elements.rightBtn.addEventListener('touchend', stopMovement);
+            
+            elements.jumpBtn.addEventListener('click', () => {
+                if (!gameState.player.isJumping && gameState.isPlaying) {
+                    gameState.player.velocityY = -gameState.player.jumpForce;
+                    gameState.player.isJumping = true;
+                    gameSounds.jump();
+                }
+            });
+
+            // أزرار التحكم
+            elements.startBtn.addEventListener('click', () => {
+                gameSounds.button();
+                startGame();
+            });
+            
+            elements.resetBtn.addEventListener('click', () => {
+                gameSounds.button();
+                resetGame();
+            });
+            
+            elements.themeBtn.addEventListener('click', () => {
+                gameSounds.button();
+                toggleTheme();
+            });
+            
+            elements.soundToggle.addEventListener('change', (e) => {
+                gameState.soundEnabled = e.target.checked;
+            });
+        }
+
+        // بدء اللعبة
+        function startGame() {
+            if (gameState.isPlaying) return;
+            
+            const difficulty = difficultyLevels[gameState.currentDifficulty];
+            
+            gameState.isPlaying = true;
+            gameState.score = 0;
+            gameState.coinsCollected = 0;
+            gameState.lives = difficulty.lives;
+            gameState.timeLeft = difficulty.time;
+            gameState.level = 1;
+            
+            // تطبيق إعدادات الصعوبة
+            gameState.player.speed = difficulty.playerSpeed;
+            gameState.player.jumpForce = difficulty.playerJump;
+            gameState.player.gravity = difficulty.gravity;
+            
+            createGameElements();
+            updateStats();
+            
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                updateStats();
+                
+                if (gameState.timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+            
+            gameSounds.levelUp();
+            showNotification(`بدأت اللعبة! مستوى: ${elements.difficultyBadge.textContent}`, 'success');
+        }
+
+        // إعادة الضبط
+        function resetGame() {
+            clearInterval(gameState.timerInterval);
+            gameState.isPlaying = false;
+            
+            gameState.player.x = 50;
+            gameState.player.y = 300;
+            gameState.player.velocityX = 0;
+            gameState.player.velocityY = 0;
+            gameState.player.isJumping = false;
+            
+            createGameElements();
+            updateStats();
+            
+            showNotification('تم إعادة الضبط', 'success');
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            elements.score.textContent = gameState.score;
+            elements.coins.textContent = gameState.coinsCollected;
+            elements.lives.textContent = gameState.lives;
+            elements.time.textContent = gameState.timeLeft;
+            elements.level.textContent = gameState.level;
+            elements.levelIndicator.textContent = `المستوى: ${gameState.level} - ${elements.difficultyBadge.textContent}`;
+        }
+
+        // زيادة المستوى
+        function levelUp() {
+            gameState.level++;
+            const difficulty = difficultyLevels[gameState.currentDifficulty];
+            gameState.timeLeft += Math.floor(difficulty.time * 0.3);
+            gameState.score += 100;
+            
+            // زيادة الصعوبة مع كل مستوى
+            gameState.player.speed += 0.5;
+            gameState.enemies.forEach(enemy => enemy.speed += 0.5);
+            
+            gameSounds.levelUp();
+            showNotification(`مستوى جديد! المستوى ${gameState.level}`, 'success');
+            
+            createGameElements();
+            updateStats();
+        }
+
+        // إنهاء اللعبة
+        function endGame(isWin) {
+            clearInterval(gameState.timerInterval);
+            gameState.isPlaying = false;
+            
+            if (isWin) {
+                gameSounds.levelUp();
+                showNotification(`مبروك! فزت بـ ${gameState.score} نقطة!`, 'success');
+            } else {
+                gameSounds.gameOver();
+                showNotification('انتهت اللعبة! حاول مرة أخرى.', 'error');
+            }
+        }
+
+        // تبديل المظهر
+        function toggleTheme() {
+            if (gameState.currentTheme === 'dark') {
+                document.documentElement.style.setProperty('--body-bg', '#f0f2f5');
+                document.documentElement.style.setProperty('--text-color', '#212529');
+                gameState.currentTheme = 'light';
+                elements.themeBtn.innerHTML = '<span>☀️</span> المظهر الداكن';
+            } else {
+                document.documentElement.style.setProperty('--body-bg', '#1a1a2e');
+                document.documentElement.style.setProperty('--text-color', '#e6e6e6');
+                gameState.currentTheme = 'dark';
+                elements.themeBtn.innerHTML = '<span>🌙</span> المظهر الفاتح';
+            }
+        }
+
+        // عرض الإشعارات
+        function showNotification(message, type) {
+            elements.notification.className = 'notification';
+            elements.notificationText.textContent = message;
+            
+            if (type === 'success') {
+                elements.notificationIcon.textContent = '✅';
+                elements.notification.classList.add('success');
+            } else {
+                elements.notificationIcon.textContent = '❌';
+                elements.notification.classList.add('error');
+            }
+            
+            elements.notification.classList.add('show');
+            
+            setTimeout(() => {
+                elements.notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // التهيئة
+        function initGame() {
+            setupCanvas();
+            setupEventListeners();
+            gameLoop();
+            updateStats();
+            
+            // تحسين للهاتف
+            if (gameState.isMobile) {
+                document.body.classList.add('mobile');
+            }
+        }
+
+        // عند تحميل الصفحة
+        window.addEventListener('load', initGame);
+        window.addEventListener('resize', setupCanvas);
+    </script>
+</body>
+</html>
